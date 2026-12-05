@@ -34,11 +34,17 @@ copertina, testo, galleria e allegati: tra gli allegati compaiono solo i documen
 
 ![Documenti riservati, divisi per categoria](../immagini/area-soci-dal-sito/documenti.png)
 
-I [documenti riservati](03-documenti-riservati.md) visibili al socio, divisi per categoria (prima «Senza categoria», poi quelle che gli
-sono assegnate) e, dentro, per sottocategoria. Le categorie si aprono una alla volta con un clic. Ogni socio vede soltanto le categorie
-che contengono documenti per lui: due soci con categorie diverse vedono elenchi diversi.
+I [documenti riservati](03-documenti-riservati.md) visibili al socio, in due parti:
 
-Un documento si apre sempre in **anteprima**, con titolo, descrizione e il pulsante **Scarica** per salvarlo.
+- **Per tutti i soci**: i documenti «Senza categoria», dal più recente, con la data e l'eventuale sottocategoria. Ne compaiono al massimo
+  20; se ce ne sono di più, **Vedi tutti** apre lo storico completo, sfogliabile per pagine e filtrabile per sottocategoria.
+- **Le tue categorie**: le categorie assegnate al socio, con tutti i loro documenti pubblicati divisi per sottocategoria. Si aprono una
+  alla volta con un clic. Ogni socio vede soltanto le categorie che contengono documenti per lui: due soci con categorie diverse vedono
+  elenchi diversi.
+
+Un documento si apre in **anteprima**, con titolo, descrizione e il pulsante **Scarica** per salvarlo. I file Word, Excel e PowerPoint
+mostrano l'anteprima PDF se chi li ha caricati l'ha aggiunta, altrimenti un avviso «Anteprima non disponibile»; **Scarica** salva sempre il
+file originale.
 
 ![Anteprima di un documento](../immagini/area-soci-dal-sito/anteprima.png)
 

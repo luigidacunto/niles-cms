@@ -18,7 +18,7 @@
 
     <p class="text-muted">
         Una categoria decide chi vede i suoi documenti: «Senza categoria» è aperta a tutti i soci, le altre solo ai soci a cui
-        sono assegnate (dalla scheda del socio, in <a href="{{ route('admin.membri.index') }}">Membri</a>).
+        sono assegnate (dalla matita della categoria, oppure dalla scheda del socio in <a href="{{ route('admin.membri.index') }}">Membri</a>).
     </p>
 
     <div class="card">

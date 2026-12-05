@@ -74,7 +74,7 @@ class DocumentiRiservatiTest extends TestCase
 
         $this->actingAs($anna, 'member')->get(route('soci.documenti'))
             ->assertOk()
-            ->assertSee('Senza categoria')->assertSee('Regolamento interno')
+            ->assertSee('Per tutti i soci')->assertSee('Regolamento interno')
             ->assertSee('Salute')->assertSee('BLSD')->assertSee('Protocollo BLSD')
             ->assertDontSee('Emergenza')->assertDontSee('Piano maxi emergenze');
     }
@@ -142,13 +142,13 @@ class DocumentiRiservatiTest extends TestCase
         $this->assertSame(1, DocumentoAccesso::count());
     }
 
-    public function test_admin_carica_solo_pdf_e_immagini_sul_disco_privato(): void
+    public function test_admin_carica_sul_disco_privato_e_rifiuta_i_formati_non_ammessi(): void
     {
         $this->actingAs($this->admin(), 'admin');
         $categoria = AreaSoci::categoriaDocumenti();
         $base = ['title' => 'Doc', 'document_category_id' => $categoria->id, 'published' => '1', 'sottocategoria' => '  BLSD '];
 
-        $this->post(route('admin.documenti-riservati.store'), $base + ['file' => UploadedFile::fake()->create('a.docx', 10)])
+        $this->post(route('admin.documenti-riservati.store'), $base + ['file' => UploadedFile::fake()->create('a.zip', 10, 'application/zip')])
             ->assertSessionHasErrors('file');
 
         $this->post(route('admin.documenti-riservati.store'), $base + ['file' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')])
@@ -226,11 +226,13 @@ class DocumentiRiservatiTest extends TestCase
             'title' => 'Avviso', 'body' => '<p>x</p>', 'published' => '1',
             'cover_image' => UploadedFile::fake()->image('c.jpg', 800, 600),
             'gallery_images' => [UploadedFile::fake()->image('g.jpg', 800, 600)],
-            'attach_documents' => [$aperto->id, $chiuso->id],
+            'attach_documents' => [$aperto->id],
         ])->assertRedirect();
         auth('admin')->logout();
 
         $item = ComunicazioneSoci::firstOrFail();
+        // Allegato di una categoria dedicata collegato prima che fossero esclusi: resta, filtrato per socio.
+        $item->attachments()->attach($chiuso->id, ['order' => 2]);
         Storage::disk('local')->assertExists($item->cover_image);
         Storage::disk('public')->assertMissing($item->cover_image);
         $foto = $item->images()->firstOrFail();
@@ -259,6 +261,132 @@ class DocumentiRiservatiTest extends TestCase
         $this->actingAs($this->admin(), 'admin')->post(route('admin.comunicazioni-soci.store'), [
             'title' => 'Avviso', 'published' => '1', 'attach_documents' => [$doc->id],
         ])->assertSessionHasErrors('attach_documents.0');
+    }
+
+    public function test_formato_office_senza_anteprima_si_puo_solo_scaricare(): void
+    {
+        $doc = $this->documento(AreaSoci::categoriaDocumenti(), 'Slide lezione', null, 'pptx');
+        $this->actingAs($this->member(), 'member');
+
+        $this->get(route('soci.documenti.anteprima', $doc))->assertOk()
+            ->assertSee('Anteprima non disponibile')->assertDontSee(route('soci.documenti.file', $doc), false)
+            ->assertSee(route('soci.documenti.scarica', $doc), false);
+        $this->get(route('soci.documenti.file', $doc))->assertNotFound();
+
+        $download = $this->get(route('soci.documenti.scarica', $doc));
+        $download->assertOk();
+        $this->assertStringContainsString('Slide lezione.pptx', $download->headers->get('Content-Disposition'));
+    }
+
+    public function test_pdf_di_anteprima_per_i_formati_office(): void
+    {
+        $this->actingAs($this->admin(), 'admin');
+        $docx = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+        $base = ['title' => 'Lezione', 'document_category_id' => AreaSoci::categoriaDocumenti()->id, 'published' => '1'];
+
+        $this->post(route('admin.documenti-riservati.store'), $base + [
+            'file' => UploadedFile::fake()->create('lezione.docx', 10, $docx),
+            'anteprima' => UploadedFile::fake()->create('lezione.pdf', 10, 'application/pdf'),
+        ])->assertRedirect(route('admin.documenti-riservati.index'));
+        $doc = Document::firstOrFail();
+        $this->assertSame('docx', $doc->extension);
+        Storage::disk('local')->assertExists($doc->preview_path);
+        Storage::disk('public')->assertMissing($doc->preview_path);
+
+        // Il socio vede il PDF in anteprima (inline, nome .pdf) e scarica l'originale.
+        auth('admin')->logout();
+        $this->actingAs($this->member(), 'member');
+        $this->get(route('soci.documenti.anteprima', $doc))->assertOk()->assertSee(route('soci.documenti.file', $doc), false);
+        $inline = $this->get(route('soci.documenti.file', $doc));
+        $inline->assertOk();
+        $this->assertStringContainsString('inline', $inline->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('Lezione.pdf', $inline->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('Lezione.docx', $this->get(route('soci.documenti.scarica', $doc))->headers->get('Content-Disposition'));
+
+        // «Rimuovi» cancella l'anteprima; un file PDF al posto dell'originale la rende inutile e la cancella.
+        $this->actingAs($this->admin(), 'admin');
+        $anteprima = $doc->preview_path;
+        $this->put(route('admin.documenti-riservati.update', $doc), $base + ['rimuovi_anteprima' => '1'])->assertRedirect();
+        $this->assertNull($doc->fresh()->preview_path);
+        Storage::disk('local')->assertMissing($anteprima);
+
+        $this->put(route('admin.documenti-riservati.update', $doc), $base + ['anteprima' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')]);
+        $anteprima = $doc->fresh()->preview_path;
+        $this->assertNotNull($anteprima);
+        $this->put(route('admin.documenti-riservati.update', $doc), $base + ['file' => UploadedFile::fake()->create('nuovo.pdf', 10, 'application/pdf')]);
+        $this->assertNull($doc->fresh()->preview_path);
+        Storage::disk('local')->assertMissing($anteprima);
+
+        // L'anteprima accetta solo PDF.
+        $this->put(route('admin.documenti-riservati.update', $doc), $base + ['anteprima' => UploadedFile::fake()->create('a.docx', 10, $docx)])
+            ->assertSessionHasErrors('anteprima');
+    }
+
+    public function test_pagina_documenti_mostra_gli_ultimi_20_per_tutti_e_lo_storico_completo(): void
+    {
+        $generale = AreaSoci::categoriaDocumenti();
+        foreach (range(1, 22) as $i) {
+            $doc = $this->documento($generale, sprintf('Circolare %02d', $i), $i % 2 ? 'Turni' : null);
+            $doc->update(['published_at' => now()->subDays(30 - $i)]); // la 22 è la più recente
+        }
+        $salute = $this->categoria('Salute');
+        $this->documento($salute, 'Manuale BLSD', 'BLSD');
+        $anna = $this->member();
+        $anna->categorieRiservate()->attach($salute);
+
+        $this->actingAs($anna, 'member')->get(route('soci.documenti'))->assertOk()
+            ->assertSeeInOrder(['Per tutti i soci', 'Circolare 22', 'Circolare 03', 'Le tue categorie', 'Salute'])
+            ->assertDontSee('Circolare 02')->assertDontSee('Circolare 01')
+            ->assertSee('Vedi tutti (22)');
+
+        $this->get(route('soci.documenti.generali'))->assertOk()
+            ->assertSeeInOrder(['Circolare 22', 'Circolare 01'])->assertDontSee('Manuale BLSD');
+        $this->get(route('soci.documenti.generali', ['sottocategoria' => 'Turni']))->assertOk()
+            ->assertSee('Circolare 21')->assertDontSee('Circolare 22');
+    }
+
+    public function test_assegnazione_soci_dalla_pagina_della_categoria(): void
+    {
+        $anna = $this->member('AAAAAA00A00A000A');
+        $marco = $this->member('BBBBBB00B00B000B');
+        $luca = $this->member('CCCCCC00C00C000C');
+        $luca->update(['disabilitato' => true]);
+        $this->actingAs($this->admin(), 'admin');
+
+        $this->post(route('admin.categorie-riservate.store'), ['name' => 'Docenti BLSD', 'soci' => [$anna->id]])->assertRedirect();
+        $categoria = DocumentCategory::where('name', 'Docenti BLSD')->firstOrFail();
+        $this->assertSame([$anna->id], $categoria->members()->pluck('members.id')->all());
+
+        // Il socio disabilitato non è in elenco: la sua assegnazione resta com'è.
+        $categoria->members()->attach($luca);
+        $this->get(route('admin.categorie-riservate.edit', $categoria))->assertOk()
+            ->assertSee('bbbbbb00b00b000b')->assertDontSee('cccccc00c00c000c'); // codici fiscali nella chiave di ricerca delle righe
+
+        $this->put(route('admin.categorie-riservate.update', $categoria), ['name' => 'Docenti BLSD', 'soci' => [$marco->id]])->assertRedirect();
+        $this->assertEqualsCanonicalizing([$marco->id, $luca->id], $categoria->members()->pluck('members.id')->all());
+
+        $this->put(route('admin.categorie-riservate.update', $categoria), ['name' => 'Docenti BLSD'])->assertRedirect();
+        $this->assertSame([$luca->id], $categoria->members()->pluck('members.id')->all());
+    }
+
+    public function test_comunicazione_allega_solo_documenti_per_tutti_e_segnala_i_dedicati_gia_collegati(): void
+    {
+        $dedicato = $this->documento($this->categoria('Docenti'), 'Dispensa docenti');
+        $perTutti = $this->documento(AreaSoci::categoriaDocumenti(), 'Circolare');
+        $this->actingAs($this->admin(), 'admin');
+
+        $this->get(route('admin.comunicazioni-soci.create'))->assertOk()->assertSee('Circolare')->assertDontSee('Dispensa docenti');
+        $this->post(route('admin.comunicazioni-soci.store'), ['title' => 'Avviso', 'published' => '1', 'attach_documents' => [$dedicato->id]])
+            ->assertSessionHasErrors('attach_documents.0');
+
+        $this->post(route('admin.comunicazioni-soci.store'), ['title' => 'Avviso', 'published' => '1', 'attach_documents' => [$perTutti->id]])
+            ->assertRedirect();
+        $item = ComunicazioneSoci::firstOrFail();
+        $item->attachments()->attach($dedicato->id, ['order' => 2]);
+
+        $this->get(route('admin.comunicazioni-soci.edit', $item))->assertOk()->assertSee('Non è più allegabile');
+        $this->put(route('admin.comunicazioni-soci.update', $item), ['title' => 'Avviso', 'published' => '1'])->assertRedirect();
+        $this->assertEqualsCanonicalizing([$perTutti->id, $dedicato->id], $item->attachments()->pluck('documents.id')->all());
     }
 
     public function test_registro_download_solo_admin(): void

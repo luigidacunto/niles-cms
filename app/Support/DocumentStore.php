@@ -29,4 +29,21 @@ class DocumentStore
         $document->original_filename = $file->getClientOriginalName();
         $document->file_size = $file->getSize();
     }
+
+    /** PDF di anteprima di un documento che il browser non mostra da sé (riservati ai soci in formato Office). */
+    public static function storePreview(UploadedFile $file, Document $document): void
+    {
+        self::deletePreview($document);
+
+        $name = Filenames::readable(($document->title ?: 'documento').' anteprima', 'pdf');
+        $document->preview_path = $file->storeAs(self::DIR.'/anteprime', $name, $document->disk());
+    }
+
+    public static function deletePreview(Document $document): void
+    {
+        if ($document->preview_path) {
+            Storage::disk($document->disk())->delete($document->preview_path);
+            $document->preview_path = null;
+        }
+    }
 }

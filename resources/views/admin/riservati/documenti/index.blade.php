@@ -60,7 +60,12 @@
                             <td><a href="{{ $document->downloadUrl }}" target="_blank" rel="noopener">{{ $document->title }}</a></td>
                             <td><span class="badge badge-secondary">{{ $document->category->label() }}</span></td>
                             <td>{{ $document->sottocategoria ?? '—' }}</td>
-                            <td class="text-uppercase small">{{ $document->extension }}</td>
+                            <td class="small">
+                                <span class="text-uppercase">{{ $document->extension }}</span>
+                                @if (! $document->anteprimaDiretta())
+                                    <span class="d-block text-muted">{{ $document->preview_path ? '+ anteprima PDF' : 'solo download' }}</span>
+                                @endif
+                            </td>
                             <td>
                                 <span class="badge {{ $document->published ? 'badge-success' : 'badge-secondary' }}">{{ $document->published ? 'Sì' : 'No' }}</span>
                             </td>

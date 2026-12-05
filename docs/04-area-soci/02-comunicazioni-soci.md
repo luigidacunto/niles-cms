@@ -26,10 +26,11 @@ di benvenuto, che spiega ai soci come funziona l'area riservata: va riletta e ad
   fatto l'accesso. **Rimuovi copertina** la toglie.
 - **Galleria / foto**: **Aggiungi foto** carica più immagini insieme, ridimensionate automaticamente e anche queste private. Per le foto
   già caricate si cambiano l'ordine o si spunta «elimina».
-- **Allegati**: si scelgono tra i [documenti riservati](03-documenti-riservati.md) già caricati; per allegarne uno nuovo lo si carica
-  prima in *Documenti riservati* e poi si torna qui. Ogni socio vede **solo gli allegati che il suo accesso consente**: un documento di
-  una categoria che non gli è assegnata non compare nella sua pagina, anche se è allegato. Togliere un allegato o eliminare la
-  comunicazione non cancella il documento.
+- **Allegati**: si scelgono tra i [documenti riservati](03-documenti-riservati.md) **«Senza categoria»** già caricati, cioè quelli per
+  tutti i soci; per allegarne uno nuovo lo si carica prima in *Documenti riservati* e poi si torna qui. I documenti delle categorie
+  dedicate non si allegano: stanno solo nella pagina dei documenti dei soci abilitati. Se una comunicazione ne ha già uno (allegato con
+  una versione precedente), resta, segnalato da un avviso: lo vedono solo i soci di quella categoria e si può solo togliere. Togliere un
+  allegato o eliminare la comunicazione non cancella il documento.
 - **Data pubblicazione**: la data mostrata ai soci e usata per l'ordinamento (dalla più recente). Una data futura rende la
   comunicazione visibile solo da quel momento.
 - **Pubblicata**: se spenta, la comunicazione è una bozza e i soci non la vedono.

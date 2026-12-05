@@ -4,6 +4,20 @@ Elenco delle modifiche di ogni versione, dalla più recente. Le versioni seguono
 incrementano la seconda cifra, le correzioni e i miglioramenti la terza. Le release complete, con i pacchetti scaricabili, sono su
 [GitHub](https://github.com/luigidacunto/niles-cms/releases). Le direzioni future sono nella [roadmap](ROADMAP.md).
 
+## 1.2.6 — 2026-12-05
+- **Area soci: libreria dei documenti riservati.**
+  - Oltre a PDF e immagini si caricano anche file Word, Excel, PowerPoint e OpenDocument. Per questi si può aggiungere un **PDF di
+    anteprima** (lo stesso file salvato in PDF): il socio lo vede nella pagina, mentre «Scarica» salva sempre l'originale. Senza PDF
+    di anteprima il documento si può solo scaricare.
+  - I soci che vedono una categoria riservata si spuntano anche dalla pagina della categoria, con ricerca per nome o codice fiscale e
+    conteggio; le spunte sono le stesse della scheda del socio.
+  - La pagina «Documenti» del socio mostra in alto **Per tutti i soci**, con gli ultimi 20 documenti «Senza categoria» dal più
+    recente, e un link allo storico completo, sfogliabile per pagine e filtrabile per sottocategoria. Sotto restano le categorie
+    assegnate al socio, con tutti i loro documenti pubblicati.
+  - Alle comunicazioni si allegano solo documenti «Senza categoria», visibili a tutti i soci. Gli allegati di categorie dedicate già
+    presenti restano dove sono, con un avviso nel modulo, e si possono solo togliere.
+  - Serve eseguire le migrazioni.
+
 ## 1.2.5 — 2026-11-16
 - **Corsi: presenza effettiva degli iscritti.** Nell'elenco degli iscritti la colonna «Presenza» non mostra più la conferma data
   dalla persona con il link dell'email (serve solo a salvare le sue preferenze): ora c'è un pulsante «Segna presente» che

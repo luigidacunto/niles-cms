@@ -62,6 +62,12 @@ class DocumentCategory extends Model
         $query->where('scope', self::SCOPE_SOCI);
     }
 
+    /** La categoria di sistema «Senza categoria» (documenti riservati visibili a tutti i soci). */
+    public function scopeGenerale(Builder $query): void
+    {
+        $query->soci()->where('slug', self::SLUG_GENERALE);
+    }
+
     public function scopeLibrary(Builder $query): void
     {
         $query->where('scope', 'library');

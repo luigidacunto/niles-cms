@@ -48,9 +48,29 @@
                                     <span class="text-muted">({{ $document->humanSize ?? '—' }})</span>
                                 </p>
                             @endif
-                            <input type="file" name="file" class="form-control-file" accept=".pdf,.jpg,.jpeg,.png,.webp" {{ $editing ? '' : 'required' }}>
+                            <input type="file" name="file" class="form-control-file"
+                                   accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp" {{ $editing ? '' : 'required' }}>
                             <small class="text-muted">
-                                Solo PDF e immagini (JPG, PNG, WebP), massimo 20 MB: si aprono sempre in anteprima sul sito.{{ $editing ? ' Carica un nuovo file solo per sostituire quello attuale.' : '' }}
+                                PDF, immagini (JPG, PNG, WebP), Word, Excel, PowerPoint o OpenDocument, massimo 20 MB. PDF e immagini si
+                                aprono in anteprima sul sito.{{ $editing ? ' Carica un nuovo file solo per sostituire quello attuale.' : '' }}
+                            </small>
+                        </div>
+
+                        <div class="form-group mb-0 mt-3">
+                            <label>PDF di anteprima <small class="text-muted">(facoltativo, solo per Word, Excel, PowerPoint e OpenDocument)</small></label>
+                            @if ($editing && $document->preview_path)
+                                <p class="mb-1">
+                                    <i class="fas fa-file-pdf text-danger"></i> Anteprima presente
+                                    <label class="ml-3 mb-0 text-danger small font-weight-normal">
+                                        <input type="checkbox" name="rimuovi_anteprima" value="1"> rimuovi
+                                    </label>
+                                </p>
+                            @endif
+                            <input type="file" name="anteprima" class="form-control-file" accept=".pdf">
+                            <small class="text-muted">
+                                Il sito non sa mostrare da solo questi formati: salva lo stesso file in PDF (in Word o PowerPoint:
+                                <em>File → Salva come → PDF</em>) e caricalo qui. Il socio vede il PDF e scarica il file originale. Senza
+                                anteprima il documento si può solo scaricare. Per i PDF e le immagini non serve e viene ignorato.
                             </small>
                         </div>
                     </div>

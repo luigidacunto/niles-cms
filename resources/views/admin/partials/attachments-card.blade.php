@@ -14,7 +14,12 @@
                             <td class="text-nowrap" style="width:1%">
                                 <i class="fas {{ $doc->fa_icon }} {{ $doc->bootstrap_color_class }} fa-lg"></i>
                             </td>
-                            <td>{{ $doc->title }}</td>
+                            <td>
+                                {{ $doc->title }}
+                                @if ($avviso = ($avvisi[$doc->id] ?? null))
+                                    <small class="d-block text-warning"><i class="fas fa-exclamation-triangle"></i> {{ $avviso }}</small>
+                                @endif
+                            </td>
                             <td style="width:5rem">
                                 <input type="number" min="0" class="form-control form-control-sm"
                                        name="attachments[{{ $doc->id }}][order]"
@@ -43,7 +48,7 @@
             <small class="text-muted">
                 Solo documenti già presenti in archivio. Per allegarne uno nuovo, caricalo prima in
                 <a href="{{ $libreriaUrl }}" target="_blank">{{ $libreriaNome }}</a>, poi torna qui.
-                Compare in fondo alla pagina con un'icona automatica per tipo di file.
+                Compare in fondo alla pagina con un'icona automatica per tipo di file.{{ isset($nota) ? ' '.$nota : '' }}
             </small>
         </div>
     </div>

@@ -37,7 +37,9 @@ gli toglie l'accesso all'area riservata.
 
 **Categorie riservate** decide quali documenti riservati vede il socio, oltre a quelli «Senza categoria», visibili a tutti: si spuntano
 le [categorie](04-categorie-riservate.md) che lo riguardano (per esempio «Protezione civile» per chi fa parte di quel gruppo). Il ruolo
-(volontario, dipendente) non conta: decidono solo le categorie assegnate. L'importazione da Excel non tocca mai le categorie.
+(volontario, dipendente) non conta: decidono solo le categorie assegnate. Per assegnare una categoria a molti soci insieme è più comodo
+farlo dalla pagina della [categoria](04-categorie-riservate.md): le spunte sono le stesse. L'importazione da Excel non tocca mai le
+categorie.
 
 ## Importare l'elenco da Excel
 

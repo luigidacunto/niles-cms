@@ -17,7 +17,7 @@ use Illuminate\Validation\Rule;
 /**
  * Comunicazioni interne ai soci. Permesso unico 'comunicazioni_soci' (lettura+scrittura insieme, copre post,
  * documenti e categorie riservati). Copertina e galleria stanno sul disco privato; gli allegati sono documenti
- * riservati già presenti in archivio (Documenti riservati), mai file caricati qui: un file, un solo posto.
+ * riservati «Senza categoria» (per tutti i soci) già presenti in archivio, mai file caricati qui: un file, un solo posto.
  */
 class ComunicazioneSociController extends Controller
 {
@@ -118,9 +118,17 @@ class ComunicazioneSociController extends Controller
 
     private function formData(ComunicazioneSoci $item): array
     {
+        // Allegati già collegati da categorie dedicate (prima che fossero esclusi): restano, con un avviso, e si possono solo togliere.
+        $avvisi = $item->exists
+            ? $item->attachments->load('category')->reject(fn (Document $d) => $d->category?->isGenerale())
+                ->mapWithKeys(fn (Document $d) => [$d->id => 'Categoria «'.($d->category?->label() ?? '—').'»: lo vedono solo i soci di quella '
+                    .'categoria. Non è più allegabile, puoi solo toglierlo.'])->all()
+            : [];
+
         return [
             'item' => $item,
-            'availableDocuments' => Document::riservati()->published()->orderBy('title')->get(),
+            'availableDocuments' => Document::generali()->published()->orderBy('title')->get(),
+            'avvisi' => $avvisi,
         ];
     }
 
@@ -197,9 +205,10 @@ class ComunicazioneSociController extends Controller
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:8192'],
             'gallery_images' => ['nullable', 'array', 'max:60'],
             'gallery_images.*' => ['image', 'mimes:jpg,jpeg,png', 'max:8192'],
-            // Solo documenti riservati già in archivio.
+            // Solo documenti riservati già in archivio e per tutti i soci: quelli delle categorie dedicate stanno solo
+            // nella pagina documenti.
             'attach_documents' => ['nullable', 'array'],
-            'attach_documents.*' => ['integer', Rule::exists('documents', 'id')->whereIn('document_category_id', DocumentCategory::soci()->select('id'))],
+            'attach_documents.*' => ['integer', Rule::exists('documents', 'id')->whereIn('document_category_id', DocumentCategory::generale()->select('id'))],
             'attachments' => ['nullable', 'array'],
             'attachments.*.order' => ['nullable', 'integer', 'min:0'],
             'attachments.*.delete' => ['nullable', 'boolean'],

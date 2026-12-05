@@ -96,6 +96,8 @@
                 @include('admin.partials.attachments-card', [
                     'model' => $item,
                     'libreria' => [route('admin.documenti-riservati.index'), 'Documenti riservati'],
+                    'avvisi' => $avvisi,
+                    'nota' => 'Si allegano solo documenti «Senza categoria» (per tutti i soci): quelli delle categorie dedicate stanno solo nella pagina Documenti dei soci.',
                 ])
             </div>
 

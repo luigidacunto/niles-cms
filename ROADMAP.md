@@ -15,7 +15,6 @@ Versione attuale e funzioni già rilasciate: vedi il [changelog](CHANGELOG.md) e
 ### Area soci
 - **App installabile (PWA)** per l'area soci: icona sullo schermo del telefono e apertura a tutto schermo; consultazione solo online,
   senza copia locale dei documenti.
-- **Pagine riservate** con contenuto strutturato (materiali, raccolte di PDF), sul modello della sezione Trasparenza ma visibili solo ai soci.
 - **Modifica dei propri dati** dalla pagina «I miei dati» (oggi in sola lettura: le correzioni passano dalla segreteria).
 
 ### Privacy
@@ -24,7 +23,6 @@ Versione attuale e funzioni già rilasciate: vedi il [changelog](CHANGELOG.md) e
 
 ### Documentazione
 Completamento della [guida](docs/README.md), consultabile anche dal pannello (voce «Guida»), un argomento per volta. Parti ancora mancanti:
-- area soci: documenti riservati, categorie riservate e uso dell'area dal lato del socio;
 - comitato e sito, configurazione: loghi e immagini, coordinate e pagamenti, link del footer, funzioni attive;
 - utenti e controllo: registro dei download, permessi attuali;
 - installazione di un server di sviluppo, con le differenze rispetto alla produzione;

@@ -12,13 +12,13 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Documenti riservati ai soci: file sul disco privato, in una categoria `soci` (chi la vede lo decide la categoria)
- * e con una sottocategoria libera solo per organizzarli nella pagina dei soci. Solo PDF e immagini, perché si
- * aprono sempre in anteprima. Permesso unico 'comunicazioni_soci'.
+ * e con una sottocategoria libera solo per organizzarli nella pagina dei soci. PDF e immagini si mostrano in
+ * anteprima così come sono; i formati Office/OpenDocument possono avere un PDF di anteprima facoltativo (convertito da
+ * chi carica, nessun servizio esterno), altrimenti si possono solo scaricare. Permesso unico 'comunicazioni_soci'.
  */
 class DocumentoRiservatoController extends Controller
 {
-    /** Formati accettati: gli unici che il browser mostra in anteprima senza servizi esterni. */
-    public const MIMES = 'pdf,jpg,jpeg,png,webp';
+    public const MIMES = 'pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,ppt,pptx,odt,ods,odp';
 
     public function index(Request $request)
     {
@@ -73,6 +73,7 @@ class DocumentoRiservatoController extends Controller
         if ($document->file_path) {
             Storage::disk($document->disk())->delete($document->file_path);
         }
+        DocumentStore::deletePreview($document);
         $document->delete(); // i legami con le comunicazioni cadono con il documento (FK cascade)
 
         return redirect()->route('admin.documenti-riservati.index')->with('status', 'Documento eliminato.');
@@ -113,6 +114,8 @@ class DocumentoRiservatoController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
             'file' => [$creating ? 'required' : 'nullable', 'file', 'mimes:'.self::MIMES, 'max:20480'],
+            'anteprima' => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
+            'rimuovi_anteprima' => ['boolean'],
             'published' => ['boolean'],
         ]);
 
@@ -134,6 +137,13 @@ class DocumentoRiservatoController extends Controller
 
         if ($request->hasFile('file')) {
             DocumentStore::store($request->file('file'), $document);
+        }
+
+        // Il PDF di anteprima serve solo ai formati che il browser non mostra da sé.
+        if ($document->anteprimaDiretta() || $request->boolean('rimuovi_anteprima')) {
+            DocumentStore::deletePreview($document);
+        } elseif ($request->hasFile('anteprima')) {
+            DocumentStore::storePreview($request->file('anteprima'), $document);
         }
 
         $document->save();

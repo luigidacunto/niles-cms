@@ -25,6 +25,7 @@ Route::prefix('soci')->name('soci.')->middleware('area.soci')->group(function ()
         Route::get('comunicazioni/{comunicazione:slug}/copertina', [ComunicazioniController::class, 'copertina'])->name('comunicazioni.copertina');
 
         Route::get('documenti', [DocumentiController::class, 'index'])->name('documenti');
+        Route::get('documenti/generali', [DocumentiController::class, 'generali'])->name('documenti.generali');
         Route::get('documenti/{document}', [DocumentiController::class, 'anteprima'])->whereNumber('document')->name('documenti.anteprima');
         Route::get('documenti/{document}/file', [DocumentiController::class, 'file'])->whereNumber('document')->name('documenti.file');
         Route::get('documenti/{document}/scarica', [DocumentiController::class, 'scarica'])->whereNumber('document')->name('documenti.scarica');

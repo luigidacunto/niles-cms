@@ -42,6 +42,28 @@ class Document extends Model
         $query->whereHas('category', fn ($c) => $c->soci());
     }
 
+    /** Documenti riservati della categoria di sistema, visibili a tutti i soci: gli unici allegabili alle comunicazioni. */
+    public function scopeGenerali(Builder $query): void
+    {
+        $query->whereHas('category', fn ($c) => $c->generale());
+    }
+
+    /** Formati che il browser mostra da sé: per gli altri l'anteprima è il PDF facoltativo in `preview_path`. */
+    public function anteprimaDiretta(): bool
+    {
+        return in_array($this->extension, ['pdf', 'jpg', 'jpeg', 'png', 'webp'], true);
+    }
+
+    public function isImmagine(): bool
+    {
+        return in_array($this->extension, ['jpg', 'jpeg', 'png', 'webp'], true);
+    }
+
+    public function haAnteprima(): bool
+    {
+        return $this->anteprimaDiretta() || $this->preview_path;
+    }
+
     public function scopePublished(Builder $query): void
     {
         $query->where('published', true);
