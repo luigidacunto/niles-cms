@@ -32,12 +32,15 @@ copertina, testo, galleria e allegati: tra gli allegati compaiono solo i documen
 
 ## Documenti
 
-![Documenti riservati, divisi per categoria](../immagini/area-soci-dal-sito/documenti.png)
+![Documenti riservati: «Per tutti i soci» e le categorie del socio](../immagini/area-soci-dal-sito/documenti.png)
 
 I [documenti riservati](03-documenti-riservati.md) visibili al socio, in due parti:
 
 - **Per tutti i soci**: i documenti «Senza categoria», dal più recente, con la data e l'eventuale sottocategoria. Ne compaiono al massimo
   20; se ce ne sono di più, **Vedi tutti** apre lo storico completo, sfogliabile per pagine e filtrabile per sottocategoria.
+
+  ![Storico dei documenti per tutti i soci](../immagini/area-soci-dal-sito/storico.png)
+
 - **Le tue categorie**: le categorie assegnate al socio, con tutti i loro documenti pubblicati divisi per sottocategoria. Si aprono una
   alla volta con un clic. Ogni socio vede soltanto le categorie che contengono documenti per lui: due soci con categorie diverse vedono
   elenchi diversi.
