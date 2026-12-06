@@ -4,6 +4,11 @@ Elenco delle modifiche di ogni versione, dalla più recente. Le versioni seguono
 incrementano la seconda cifra, le correzioni e i miglioramenti la terza. Le release complete, con i pacchetti scaricabili, sono su
 [GitHub](https://github.com/luigidacunto/niles-cms/releases). Le direzioni future sono nella [roadmap](ROADMAP.md).
 
+## 1.2.7 — 2026-12-06
+- **Corsi: export CSV degli iscritti riconosciuto come CSV.** Il file viene inviato con il tipo `text/csv` invece che come pagina
+  HTML, come già l'export della newsletter.
+- Test automatici: corretto un test dell'email di iscrizione che falliva a volte (allegato del calendario contato due volte).
+
 ## 1.2.6 — 2026-12-05
 - **Area soci: libreria dei documenti riservati.**
   - Oltre a PDF e immagini si caricano anche file Word, Excel, PowerPoint e OpenDocument. Per questi si può aggiungere un **PDF di

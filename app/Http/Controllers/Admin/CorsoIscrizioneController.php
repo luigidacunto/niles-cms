@@ -461,7 +461,7 @@ class CorsoIscrizioneController extends Controller
                 ], $nascita ? [$i->data_nascita?->format('d/m/Y'), CsvSicuro::cella((string) $i->luogoNascita())] : []));
             }
             fclose($out);
-        }, "{$nomeFile}.csv");
+        }, "{$nomeFile}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     private function authorizeRead(Request $request): void

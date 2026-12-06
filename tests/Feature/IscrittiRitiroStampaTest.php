@@ -153,7 +153,9 @@ class IscrittiRitiroStampaTest extends TestCase
 
         $a->get(route('admin.corsi.iscritti.index', [$this->corso, 'stato' => 'presenti']))->assertSee('Rossi')->assertDontSee('Verdi');
         $a->get(route('admin.corsi.iscritti.index', [$this->corso, 'stato' => 'assenti']))->assertSee('Verdi')->assertDontSee('Rossi');
-        $csv = $a->get(route('admin.corsi.iscritti.export', [$this->corso, 'csv']))->streamedContent();
+        $risposta = $a->get(route('admin.corsi.iscritti.export', [$this->corso, 'csv']));
+        $this->assertStringStartsWith('text/csv', $risposta->headers->get('Content-Type'));
+        $csv = $risposta->streamedContent();
         $this->assertStringContainsString('Presente,"Presenza segnata il"', $csv);
         $this->assertMatchesRegularExpression('/Mario.*,Sì,/', $csv);
 

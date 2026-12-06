@@ -34,7 +34,7 @@ return [
     |
     */
 
-    'version' => '1.2.6',
+    'version' => '1.2.7',
 
     /*
     | Controllo aggiornamenti: la dashboard del pannello (solo amministratori) confronta la versione
