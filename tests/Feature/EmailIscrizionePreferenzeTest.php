@@ -87,8 +87,8 @@ class EmailIscrizionePreferenzeTest extends TestCase
             $this->assertStringContainsString('Corso BLSD', $html);
             $this->assertStringContainsString('Via Roma 1, Bologna', $html);
 
-            // Oggetto e allegato si impostano in build(): lo si chiama una volta sola. Il Reply-To è globale (PostaInUscita).
-            $m->build();
+            // render() ha già eseguito build() (oggetto e allegato): richiamarlo aggiungerebbe un secondo .ics
+            // quando il DTSTAMP cambia di secondo. Il Reply-To è globale (PostaInUscita).
             $this->assertSame('Iscrizione registrata: Corso BLSD', $m->subject);
             $this->assertCount(1, $m->rawAttachments);
             $this->assertSame('promemoria-corso.ics', $m->rawAttachments[0]['name']);
